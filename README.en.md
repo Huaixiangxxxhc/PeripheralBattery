@@ -6,8 +6,10 @@ A lightweight Windows 10 / 11 taskbar widget that stays docked on the taskbar an
 
 ## Preview
 
-![Taskbar widget on light theme](docs/preview/widget-light.png) ![Taskbar widget on dark theme](docs/preview/widget-dark.png)
-![Device list on light theme](docs/preview/popup-light.png) ![Device list on dark theme](docs/preview/popup-dark.png)
+| Preview | Light theme | Dark theme |
+| :--- | :---: | :---: |
+| **Taskbar widget** | <img src="docs/preview/widget-light.png" width="320" alt="Taskbar widget on light theme"> | <img src="docs/preview/widget-dark.png" width="320" alt="Taskbar widget on dark theme"> |
+| **Device list** | <img src="docs/preview/popup-light.png" width="320" alt="Device list on light theme"> | <img src="docs/preview/popup-dark.png" width="320" alt="Device list on dark theme"> |
 
 > Above: mouse 65%, headset 90% and keyboard 100%, each shown as a device-type icon plus a battery icon side by side. The taskbar widget does not show percentage text; percentages appear only in the popup list. Previews are rendered off-screen; actual display follows DPI scaling.
 

@@ -1,0 +1,18 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# IDE / editor
+.vs/
+.idea/
+*.user
+*.suo
+*.swp
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local diagnostics
+PeripheralBattery-diag*.txt

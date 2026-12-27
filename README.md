@@ -39,20 +39,68 @@ Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接�
 - 「充电中但电量不可信」的型号只显示充电状态，不虚报电量。
 - 没有在表中列出的型号可先试通用蓝牙；如果系统里也读不到，就不会出现在列表中。
 
-## 运行
+## 安装
 
-需要 .NET 10 SDK（构建）或 .NET 10 Desktop Runtime（运行框架依赖版）。构建并运行：
+系统要求：Windows 10 / 11 x64。程序为框架依赖发布（需要 .NET 10 Desktop Runtime），按下面步骤从源码构建并安装到任意独立文件夹即可，无需管理员权限。
+
+### 1. 安装 .NET 10 SDK
+
+- 官网下载：<https://dotnet.microsoft.com/download/dotnet/10.0>
+- 或用 winget：
+
+```powershell
+winget install Microsoft.DotNet.SDK.10
+```
+
+安装后重新打开终端确认：
+
+```powershell
+dotnet --version
+```
+
+> 只运行现成构建产物时需要 .NET 10 Desktop Runtime；从源码构建需要 SDK。
+
+### 2. 获取源码
+
+```powershell
+git clone https://github.com/Huaixiangxxxhc/PeripheralBattery.git
+cd PeripheralBattery
+```
+
+也可以在仓库页面点 **Code → Download ZIP** 下载解压。
+
+### 3. 构建
 
 ```powershell
 dotnet build PeripheralBattery.csproj -c Release
-.\bin\Release\net10.0-windows10.0.19041.0\PeripheralBattery.exe
 ```
 
-> 框架依赖发布，整个输出目录可放到任意独立文件夹运行。
+输出在 `bin\Release\net10.0-windows10.0.19041.0\`（6 个文件，约 25 MB）。
 
-> 仓库自带 `NuGet.config`：只用 nuget.org，并清空本机无效的 fallback 目录，避免 `NU1301`。
+> 仓库自带 `NuGet.config`：只用 nuget.org，并把 fallback 目录清空，避免离线/无效源导致 `NU1301`。
 
-命令行参数：
+### 4. 安装到独立目录
+
+把整个输出目录复制到任意独立文件夹（下例为 `D:\PeripheralBattery`，可换成其他路径）：
+
+```powershell
+New-Item -ItemType Directory -Force D:\PeripheralBattery | Out-Null
+Copy-Item bin\Release\net10.0-windows10.0.19041.0\* D:\PeripheralBattery -Recurse -Force
+```
+
+### 5. 启动
+
+```powershell
+Start-Process D:\PeripheralBattery\PeripheralBattery.exe
+```
+
+启动后组件直接出现在任务栏停靠位置；如果正在全屏玩游戏或看视频，会等回到桌面再显示。程序为单实例，重复启动不会出现第二个组件。
+
+### 卸载
+
+右键任务栏组件 → 取消勾选「开机自启」→ 点「退出」，然后删除安装目录（如 `D:\PeripheralBattery`）即可，不残留其他文件。
+
+## 命令行参数
 
 | 参数 | 作用 |
 | --- | --- |
@@ -64,6 +112,58 @@ dotnet build PeripheralBattery.csproj -c Release
 - 看电量：任务栏上停靠位置处每台在线设备各自的「类型图标 + 电池图形」，不显示百分比文字；悬停可看名称与电量。
 - 看全部设备：左键点击该组件；再点一次或按 `Esc` 收起。
 - 刷新 / 自启 / 退出：右键点击该组件。
+
+## 设置开机自启
+
+程序支持随当前用户登录自动启动：写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 注册表项（项名 `PeripheralBattery`），无需管理员权限。以下三种方式任选其一即可。
+
+### 方式一：右键菜单（推荐）
+
+1. 在任务栏找到电量组件（鼠标 / 键盘 / 耳机图标 + 电池图标）。
+2. 右键点击组件 → 勾选「开机自启」。
+3. 之后每次登录 Windows，组件都会自动启动；再点一次取消勾选即关闭。
+
+菜单里的勾选状态直接读取注册表，与实际是否生效一致。菜单写入的是**当前正在运行的可执行文件路径**。
+
+### 方式二：命令行写入注册表
+
+不方便右键时（比如脚本部署），手动写入同一个注册表项：
+
+```powershell
+$exe = "D:\PeripheralBattery\PeripheralBattery.exe"
+Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery" -Value "`"$exe`""
+```
+
+取消开机自启：
+
+```powershell
+Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery"
+```
+
+校验写入结果：
+
+```powershell
+(Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery").PeripheralBattery
+# 输出示例："D:\PeripheralBattery\PeripheralBattery.exe"
+```
+
+### 方式三：启动文件夹快捷方式
+
+不想动注册表时，可把快捷方式放进当前用户的「启动」文件夹，登录时由系统启动：
+
+```powershell
+$ws = New-Object -ComObject WScript.Shell
+$lnk = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\PeripheralBattery.lnk")
+$lnk.TargetPath = "D:\PeripheralBattery\PeripheralBattery.exe"
+$lnk.WorkingDirectory = "D:\PeripheralBattery"
+$lnk.Save()
+```
+
+> 提示：
+> - 只设一种方式即可；方式一/二与方式三同时设置虽然单实例机制不会出现两个组件，但属于重复配置。右键菜单的勾选状态只反映它自己写入的 `PeripheralBattery` 注册表项。
+> - 自启项记录的是 exe 的绝对路径：**移动或改名安装目录后，请重新勾选一次「开机自启」**（或按新路径重新执行对应命令）。
+> - 自启是当前用户、登录后触发；被任务管理器「启动」页禁用或使用其他 Windows 账户登录时不会自动启动。
+> - 如果开机后长时间停在全屏游戏里，组件会自动隐藏，回到桌面即恢复显示。
 
 ## 项目结构
 

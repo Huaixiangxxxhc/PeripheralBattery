@@ -6,8 +6,10 @@ Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接�
 
 ## 预览
 
-![浅色任务栏组件](docs/preview/widget-light.png) ![深色任务栏组件](docs/preview/widget-dark.png)
-![浅色设备列表](docs/preview/popup-light.png) ![深色设备列表](docs/preview/popup-dark.png)
+| 预览 | 浅色主题 | 深色主题 |
+| :--- | :---: | :---: |
+| **任务栏组件** | <img src="docs/preview/widget-light.png" width="320" alt="浅色任务栏组件"> | <img src="docs/preview/widget-dark.png" width="320" alt="深色任务栏组件"> |
+| **设备列表** | <img src="docs/preview/popup-light.png" width="320" alt="浅色设备列表"> | <img src="docs/preview/popup-dark.png" width="320" alt="深色设备列表"> |
 
 > 上图：鼠标 65%、耳机 90%、键盘 100% 三台设备各自的「类型图标 + 电池」并排显示；任务栏组件不显示百分比文字，百分比只在点击后的列表中出现。预览由离屏渲染生成，实际显示随 DPI 缩放。
 

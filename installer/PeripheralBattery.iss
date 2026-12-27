@@ -6,6 +6,8 @@
 ;     -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist\app
 ;   ISCC.exe installer\PeripheralBattery.iss
 ; 输出：dist\PeripheralBattery-Setup-1.0.0.exe
+; 默认安装目录：第一个可用的非系统本地固定盘下的 PeripheralBattery 文件夹（通常为 D:\PeripheralBattery）；
+; 没有可用的非系统固定盘时，回退到当前用户的 %LOCALAPPDATA%\Programs\PeripheralBattery。
 
 #define MyAppName "外设电量"
 #define MyAppVersion "1.0.0"
@@ -27,7 +29,7 @@ VersionInfoVersion={#MyAppVersion}.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoProductName={#MyAppName}
-DefaultDirName={localappdata}\Programs\{#MyAppDirName}
+DefaultDirName={code:GetDefaultDir}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 DisableReadyPage=no
@@ -65,6 +67,34 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+const
+  DRIVE_FIXED = 3;
+
+function GetDriveTypeW(RootPath: String): Cardinal;
+  external 'GetDriveTypeW@kernel32.dll stdcall';
+
+// 供 DefaultDirName={code:GetDefaultDir} 调用：按盘符顺序选择第一个非系统固定盘。
+function GetDefaultDir(Param: String): String;
+var
+  Drive: Integer;
+  RootPath, SystemDrive: String;
+begin
+  SystemDrive := Uppercase(Copy(ExpandConstant('{sd}'), 1, 2));
+  for Drive := Ord('C') to Ord('Z') do
+  begin
+    if Uppercase(Chr(Drive) + ':') = SystemDrive then
+      Continue;
+    RootPath := Chr(Drive) + ':\';
+    if GetDriveTypeW(RootPath) = DRIVE_FIXED then
+    begin
+      Result := RootPath + '{#MyAppDirName}';
+      Exit;
+    end;
+  end;
+  // 只有系统盘（或没有其他本地固定盘）时，回退到当前用户目录。
+  Result := ExpandConstant('{localappdata}') + '\Programs\{#MyAppDirName}';
+end;
+
 procedure KillRunningApp;
 var
   ResultCode: Integer;

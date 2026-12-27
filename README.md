@@ -50,7 +50,7 @@ Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接�
    - **开机自动启动**（默认勾选，随当前 Windows 用户登录自启，写入 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`）；
    - **创建桌面快捷方式**（按需勾选）。
 3. 点击「安装」，完成后点击「完成」并保留勾选的「立即启动 外设电量」（默认勾选）。
-4. 默认安装到当前用户目录 `%LOCALAPPDATA%\Programs\PeripheralBattery\`（无需管理员权限）；会创建「开始」菜单快捷方式，并在「设置 → 应用 → 安装的应用」中登记为「外设电量」。
+4. 默认安装到**第一个可用的非系统固定盘**（例如 `D:\PeripheralBattery\`；没有其他本地固定盘时回退到当前用户目录 `%LOCALAPPDATA%\Programs\PeripheralBattery\`），可在「选择目标位置」页自行修改；无需管理员权限。会创建「开始」菜单快捷方式，并在「设置 → 应用 → 安装的应用」中登记为「外设电量」。
 5. 升级：直接运行新版安装包即可（自动关闭旧进程并覆盖安装，自启项会指向新目录）。
 
 静默安装（批量部署，可按需去掉 `autostart`）：
@@ -88,7 +88,7 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 
 ### 卸载
 
-- **安装包版本**：「设置 → 应用 → 安装的应用」找到「外设电量」→ 卸载；或运行 `%LOCALAPPDATA%\Programs\PeripheralBattery\unins000.exe`。卸载会自动关闭正在运行的进程、删除程序目录，并移除安装器写入的开机自启项与快捷方式（若你手动设置过其他自启项，请手动清理）。
+- **安装包版本**：「设置 → 应用 → 安装的应用」找到「外设电量」→ 卸载；或运行安装目录下的 `unins000.exe`（默认如 `D:\PeripheralBattery\unins000.exe`，回退目录为 `%LOCALAPPDATA%\Programs\PeripheralBattery\unins000.exe`）。卸载会自动关闭正在运行的进程、删除程序目录，并移除安装器写入的开机自启项与快捷方式（若你手动设置过其他自启项，请手动清理）。
 - **源码 / 便携版**：右键任务栏组件 → 取消勾选「开机自启」→ 点「退出」，然后删除程序目录即可。
 
 ## 命令行参数
@@ -123,8 +123,9 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 不方便右键时（比如脚本部署），手动写入同一个注册表项：
 
 ```powershell
-# 安装包默认目录；若是便携版或自定义目录（例如 D:\PeripheralBattery），改成实际 exe 路径
-$exe = "$env:LOCALAPPDATA\Programs\PeripheralBattery\PeripheralBattery.exe"
+# 按实际安装目录填写：安装器默认装到第一个非系统固定盘（通常为 D:\PeripheralBattery）；
+# 若没有非系统固定盘则回退到 "$env:LOCALAPPDATA\Programs\PeripheralBattery\PeripheralBattery.exe"
+$exe = "D:\PeripheralBattery\PeripheralBattery.exe"
 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery" -Value "`"$exe`""
 ```
 
@@ -138,7 +139,7 @@ Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" 
 
 ```powershell
 (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery").PeripheralBattery
-# 输出示例："C:\Users\你\AppData\Local\Programs\PeripheralBattery\PeripheralBattery.exe"
+# 输出示例："D:\PeripheralBattery\PeripheralBattery.exe"
 ```
 
 ### 方式三：启动文件夹快捷方式
@@ -146,7 +147,8 @@ Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" 
 不想动注册表时，可把快捷方式放进当前用户的「启动」文件夹，登录时由系统启动：
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\PeripheralBattery\PeripheralBattery.exe"
+# 按实际安装目录填写（安装器默认：第一个非系统固定盘下的 PeripheralBattery）
+$exe = "D:\PeripheralBattery\PeripheralBattery.exe"
 $ws = New-Object -ComObject WScript.Shell
 $lnk = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\PeripheralBattery.lnk")
 $lnk.TargetPath = $exe
@@ -184,7 +186,7 @@ Diagnostics.cs             --diagnostics 实现
 app.manifest               PerMonitorV2 DPI 感知
 NuGet.config               仅 nuget.org 源
 installer/
-  PeripheralBattery.iss    Inno Setup 6 安装器脚本（简体中文界面、按用户安装、可选自启与桌面快捷方式）
+  PeripheralBattery.iss    Inno Setup 6 安装器脚本（简体中文界面、默认装到非系统固定盘、可选自启与桌面快捷方式）
   build.ps1                发布自包含单文件并编译安装器
   ChineseSimplified.isl    安装向导简体中文语言文件（取自 Inno Setup 官方仓库）
 ```

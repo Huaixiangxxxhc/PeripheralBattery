@@ -8,6 +8,7 @@
 ; 输出：dist\PeripheralBattery-Setup-1.0.0.exe
 ; 默认安装目录：第一个可用的非系统本地固定盘下的 PeripheralBattery 文件夹（通常为 D:\PeripheralBattery）；
 ; 没有可用的非系统固定盘时，回退到当前用户的 %LOCALAPPDATA%\Programs\PeripheralBattery。
+; 界面语言：简体中文 / English；交互安装时显示语言选择对话框，静默安装可用 /LANG=zh 或 /LANG=en 指定。
 
 #define MyAppName "外设电量"
 #define MyAppVersion "1.0.0"
@@ -18,9 +19,9 @@
 
 [Setup]
 AppId={{B9F4B4D2-7E4A-4E1A-9E6C-2B7A5C3D8F01}
-AppName={#MyAppName}
+AppName={cm:AppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
+AppVerName={cm:AppVerName,{#MyAppVersion}}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
@@ -30,7 +31,7 @@ VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoProductName={#MyAppName}
 DefaultDirName={code:GetDefaultDir}
-DefaultGroupName={#MyAppName}
+DefaultGroupName={cm:AppName}
 DisableProgramGroupPage=yes
 DisableReadyPage=no
 PrivilegesRequired=lowest
@@ -41,30 +42,45 @@ OutputBaseFilename=PeripheralBattery-Setup-{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-ShowLanguageDialog=no
+ShowLanguageDialog=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
-UninstallDisplayName={#MyAppName}
+UninstallDisplayName={cm:AppName}
 SetupLogging=yes
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
+Name: "zh"; MessagesFile: "ChineseSimplified.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+zh.AppName=外设电量
+zh.AppVerName=外设电量 %1
+zh.TasksGroup=附加任务：
+zh.TaskAutostart=开机自动启动（随当前 Windows 用户登录）
+zh.TaskDesktopIcon=创建桌面快捷方式
+zh.RunAfterInstall=立即启动 外设电量
+en.AppName=Peripheral Battery
+en.AppVerName=Peripheral Battery %1
+en.TasksGroup=Additional tasks:
+en.TaskAutostart=Start automatically when I sign in
+en.TaskDesktopIcon=Create a desktop shortcut
+en.RunAfterInstall=Launch Peripheral Battery
 
 [Tasks]
-Name: "autostart"; Description: "开机自动启动（随当前 Windows 用户登录）"; GroupDescription: "附加任务："; Flags: checkedonce
-Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
+Name: "autostart"; Description: "{cm:TaskAutostart}"; GroupDescription: "{cm:TasksGroup}"; Flags: checkedonce
+Name: "desktopicon"; Description: "{cm:TaskDesktopIcon}"; GroupDescription: "{cm:TasksGroup}"; Flags: unchecked
 
 [Files]
 Source: "..\dist\app\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\{cm:AppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{cm:AppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PeripheralBattery"; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "立即启动 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:RunAfterInstall}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const

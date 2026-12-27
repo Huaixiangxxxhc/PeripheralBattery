@@ -1,5 +1,7 @@
 # 外设电量
 
+[简体中文](README.md) | [English](README.en.md)
+
 Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接键鼠耳机各自的电池图标（透明无背景），点击弹出带百分比的简洁设备列表。
 
 ## 预览
@@ -46,17 +48,17 @@ Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接�
 ### 方式一：安装包（推荐）
 
 1. 打开 [Releases](https://github.com/Huaixiangxxxhc/PeripheralBattery/releases/latest) 页面，下载 `PeripheralBattery-Setup-1.0.0.exe`。
-2. 双击运行安装程序（简体中文界面）。在「附加任务」页可勾选：
+2. 双击运行安装程序，在语言选择对话框中选择「简体中文 / English」。在「附加任务」页可勾选：
    - **开机自动启动**（默认勾选，随当前 Windows 用户登录自启，写入 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`）；
    - **创建桌面快捷方式**（按需勾选）。
 3. 点击「安装」，完成后点击「完成」并保留勾选的「立即启动 外设电量」（默认勾选）。
 4. 默认安装到**第一个可用的非系统固定盘**（例如 `D:\PeripheralBattery\`；没有其他本地固定盘时回退到当前用户目录 `%LOCALAPPDATA%\Programs\PeripheralBattery\`），可在「选择目标位置」页自行修改；无需管理员权限。会创建「开始」菜单快捷方式，并在「设置 → 应用 → 安装的应用」中登记为「外设电量」。
 5. 升级：直接运行新版安装包即可（自动关闭旧进程并覆盖安装，自启项会指向新目录）。
 
-静默安装（批量部署，可按需去掉 `autostart`）：
+静默安装（批量部署，可按需去掉 `autostart`，用 `/LANG=zh` 或 `/LANG=en` 指定安装界面语言）：
 
 ```powershell
-PeripheralBattery-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="autostart"
+PeripheralBattery-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="autostart" /LANG=zh
 ```
 
 > 安装包内置自包含单文件程序，体积约 48 MB；首次启动会解压运行时文件，稍慢数秒。
@@ -185,10 +187,11 @@ TrayApplicationContext.cs  组件、列表、右键菜单与生命周期
 Diagnostics.cs             --diagnostics 实现
 app.manifest               PerMonitorV2 DPI 感知
 NuGet.config               仅 nuget.org 源
+README.en.md               英文版 README
 installer/
-  PeripheralBattery.iss    Inno Setup 6 安装器脚本（简体中文界面、默认装到非系统固定盘、可选自启与桌面快捷方式）
+  PeripheralBattery.iss    Inno Setup 6 安装器脚本（简体中文 / English 双语界面、默认装到非系统固定盘、可选自启与桌面快捷方式）
   build.ps1                发布自包含单文件并编译安装器
-  ChineseSimplified.isl    安装向导简体中文语言文件（取自 Inno Setup 官方仓库）
+  ChineseSimplified.isl    安装向导简体中文语言文件（取自 Inno Setup 官方仓库；英文使用 Inno Setup 内置 Default.isl）
 ```
 
 ## 已知限制

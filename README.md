@@ -41,64 +41,55 @@ Windows 10 / 11 任务栏小工具：在任务栏自动选位常驻显示外接�
 
 ## 安装
 
-系统要求：Windows 10 / 11 x64。程序为框架依赖发布（需要 .NET 10 Desktop Runtime），按下面步骤从源码构建并安装到任意独立文件夹即可，无需管理员权限。
+系统要求：Windows 10 / 11 x64。推荐直接下载 Release 里的安装包，一键装好；安装包内置自包含单文件程序，**不需要预先安装 .NET 运行时**，也无需管理员权限。
 
-### 1. 安装 .NET 10 SDK
+### 方式一：安装包（推荐）
 
-- 官网下载：<https://dotnet.microsoft.com/download/dotnet/10.0>
-- 或用 winget：
+1. 打开 [Releases](https://github.com/Huaixiangxxxhc/PeripheralBattery/releases/latest) 页面，下载 `PeripheralBattery-Setup-1.0.0.exe`。
+2. 双击运行安装程序（简体中文界面）。在「附加任务」页可勾选：
+   - **开机自动启动**（默认勾选，随当前 Windows 用户登录自启，写入 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`）；
+   - **创建桌面快捷方式**（按需勾选）。
+3. 点击「安装」，完成后点击「完成」并保留勾选的「立即启动 外设电量」（默认勾选）。
+4. 默认安装到当前用户目录 `%LOCALAPPDATA%\Programs\PeripheralBattery\`（无需管理员权限）；会创建「开始」菜单快捷方式，并在「设置 → 应用 → 安装的应用」中登记为「外设电量」。
+5. 升级：直接运行新版安装包即可（自动关闭旧进程并覆盖安装，自启项会指向新目录）。
+
+静默安装（批量部署，可按需去掉 `autostart`）：
 
 ```powershell
-winget install Microsoft.DotNet.SDK.10
+PeripheralBattery-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="autostart"
 ```
 
-安装后重新打开终端确认：
+> 安装包内置自包含单文件程序，体积约 48 MB；首次启动会解压运行时文件，稍慢数秒。
 
-```powershell
-dotnet --version
-```
+### 方式二：从源码构建
 
-> 只运行现成构建产物时需要 .NET 10 Desktop Runtime；从源码构建需要 SDK。
-
-### 2. 获取源码
+需要 .NET 10 SDK（官网 <https://dotnet.microsoft.com/download/dotnet/10.0>，或 `winget install Microsoft.DotNet.SDK.10`，安装后 `dotnet --version` 确认）。
 
 ```powershell
 git clone https://github.com/Huaixiangxxxhc/PeripheralBattery.git
 cd PeripheralBattery
-```
-
-也可以在仓库页面点 **Code → Download ZIP** 下载解压。
-
-### 3. 构建
-
-```powershell
 dotnet build PeripheralBattery.csproj -c Release
+Start-Process .\bin\Release\net10.0-windows10.0.19041.0\PeripheralBattery.exe
 ```
 
-输出在 `bin\Release\net10.0-windows10.0.19041.0\`（6 个文件，约 25 MB）。
+- 这样得到的是框架依赖版本（输出 6 个文件，约 25 MB），需要本机已安装 .NET 10 Desktop Runtime；可以把整个输出目录复制到任意独立文件夹（如 `D:\PeripheralBattery`）再运行。
+- 仓库自带 `NuGet.config`：只用 nuget.org，并把 fallback 目录清空，避免离线/无效源导致 `NU1301`。
+- 启动后组件直接出现在任务栏停靠位置（全屏玩游戏或看视频时，回到桌面再显示）；程序为单实例，重复启动不会出现第二个组件。
 
-> 仓库自带 `NuGet.config`：只用 nuget.org，并把 fallback 目录清空，避免离线/无效源导致 `NU1301`。
+### 自己打包安装器
 
-### 4. 安装到独立目录
-
-把整个输出目录复制到任意独立文件夹（下例为 `D:\PeripheralBattery`，可换成其他路径）：
+需要 .NET 10 SDK 与 Inno Setup 6（`winget install JRSoftware.InnoSetup`）。在仓库根目录执行：
 
 ```powershell
-New-Item -ItemType Directory -Force D:\PeripheralBattery | Out-Null
-Copy-Item bin\Release\net10.0-windows10.0.19041.0\* D:\PeripheralBattery -Recurse -Force
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-### 5. 启动
-
-```powershell
-Start-Process D:\PeripheralBattery\PeripheralBattery.exe
-```
-
-启动后组件直接出现在任务栏停靠位置；如果正在全屏玩游戏或看视频，会等回到桌面再显示。程序为单实例，重复启动不会出现第二个组件。
+脚本先把程序发布为自包含单文件（`dist\app\PeripheralBattery.exe`），再用 `installer\PeripheralBattery.iss` 编译，输出 `dist\PeripheralBattery-Setup-1.0.0.exe`。
 
 ### 卸载
 
-右键任务栏组件 → 取消勾选「开机自启」→ 点「退出」，然后删除安装目录（如 `D:\PeripheralBattery`）即可，不残留其他文件。
+- **安装包版本**：「设置 → 应用 → 安装的应用」找到「外设电量」→ 卸载；或运行 `%LOCALAPPDATA%\Programs\PeripheralBattery\unins000.exe`。卸载会自动关闭正在运行的进程、删除程序目录，并移除安装器写入的开机自启项与快捷方式（若你手动设置过其他自启项，请手动清理）。
+- **源码 / 便携版**：右键任务栏组件 → 取消勾选「开机自启」→ 点「退出」，然后删除程序目录即可。
 
 ## 命令行参数
 
@@ -115,7 +106,9 @@ Start-Process D:\PeripheralBattery\PeripheralBattery.exe
 
 ## 设置开机自启
 
-程序支持随当前用户登录自动启动：写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 注册表项（项名 `PeripheralBattery`），无需管理员权限。以下三种方式任选其一即可。
+程序支持随当前用户登录自动启动：写入当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 注册表项（项名 `PeripheralBattery`），无需管理员权限。
+
+通过安装包安装时，安装向导「附加任务」里的「开机自动启动」默认勾选，装好后即已生效；如果当时没有勾选，用下面任一方式补上即可（任选其一）。
 
 ### 方式一：右键菜单（推荐）
 
@@ -130,7 +123,8 @@ Start-Process D:\PeripheralBattery\PeripheralBattery.exe
 不方便右键时（比如脚本部署），手动写入同一个注册表项：
 
 ```powershell
-$exe = "D:\PeripheralBattery\PeripheralBattery.exe"
+# 安装包默认目录；若是便携版或自定义目录（例如 D:\PeripheralBattery），改成实际 exe 路径
+$exe = "$env:LOCALAPPDATA\Programs\PeripheralBattery\PeripheralBattery.exe"
 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery" -Value "`"$exe`""
 ```
 
@@ -144,7 +138,7 @@ Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" 
 
 ```powershell
 (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PeripheralBattery").PeripheralBattery
-# 输出示例："D:\PeripheralBattery\PeripheralBattery.exe"
+# 输出示例："C:\Users\你\AppData\Local\Programs\PeripheralBattery\PeripheralBattery.exe"
 ```
 
 ### 方式三：启动文件夹快捷方式
@@ -152,10 +146,11 @@ Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" 
 不想动注册表时，可把快捷方式放进当前用户的「启动」文件夹，登录时由系统启动：
 
 ```powershell
+$exe = "$env:LOCALAPPDATA\Programs\PeripheralBattery\PeripheralBattery.exe"
 $ws = New-Object -ComObject WScript.Shell
 $lnk = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\PeripheralBattery.lnk")
-$lnk.TargetPath = "D:\PeripheralBattery\PeripheralBattery.exe"
-$lnk.WorkingDirectory = "D:\PeripheralBattery"
+$lnk.TargetPath = $exe
+$lnk.WorkingDirectory = Split-Path -Parent $exe
 $lnk.Save()
 ```
 
@@ -188,6 +183,10 @@ TrayApplicationContext.cs  组件、列表、右键菜单与生命周期
 Diagnostics.cs             --diagnostics 实现
 app.manifest               PerMonitorV2 DPI 感知
 NuGet.config               仅 nuget.org 源
+installer/
+  PeripheralBattery.iss    Inno Setup 6 安装器脚本（简体中文界面、按用户安装、可选自启与桌面快捷方式）
+  build.ps1                发布自包含单文件并编译安装器
+  ChineseSimplified.isl    安装向导简体中文语言文件（取自 Inno Setup 官方仓库）
 ```
 
 ## 已知限制

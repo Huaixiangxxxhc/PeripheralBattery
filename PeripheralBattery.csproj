@@ -8,6 +8,10 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>PeripheralBattery</AssemblyName>
     <RootNamespace>PeripheralBattery</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>外设电量</Product>
+    <AssemblyTitle>外设电量</AssemblyTitle>
+    <Company>Huaixiangxxxhc</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
